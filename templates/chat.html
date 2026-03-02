@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Chat</title>
+</head>
+
+<body>
+    <h2>Chat</h2>
+
+    <input type="number" id="receiver_id" placeholder="Receiver ID"><br><br>
+    <input type="text" id="message" placeholder="Type message"><br><br>
+    <button onclick="sendMessage()">Send</button>
+    <button onclick="loadMessages()">Refresh</button>
+
+    <ul id="messages"></ul>
+
+    <script>
+        const token = localStorage.getItem("token");
+
+        async function sendMessage() {
+            const receiver_id = document.getElementById("receiver_id").value;
+            const content = document.getElementById("message").value;
+
+            await fetch("http://127.0.0.1:8000/send", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": "Bearer " + token
+                },
+                body: JSON.stringify({
+                    receiver_id: parseInt(receiver_id),
+                    content: content
+                })
+            });
+
+            loadMessages();
+        }
+
+        async function loadMessages() {
+            const receiver_id = document.getElementById("receiver_id").value;
+
+            const response = await fetch(`http://127.0.0.1:8000/conversation/${receiver_id}`, {
+                headers: {
+                    "Authorization": "Bearer " + token
+                }
+            });
+
+            const data = await response.json();
+
+            const list = document.getElementById("messages");
+            list.innerHTML = "";
+
+            data.forEach(msg => {
+                const li = document.createElement("li");
+                li.textContent = msg.content + " (" + msg.timestamp + ")";
+                list.appendChild(li);
+            });
+        }
+    </script>
+</body>
+
+</html>
